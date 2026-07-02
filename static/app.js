@@ -329,6 +329,16 @@
 
   // Render the current Chapter content
   function renderChapter() {
+    if (state.currentChapterId === 'privacy') {
+      renderPrivacyPolicy();
+      return;
+    }
+
+    // Restore completion controls visibility when switching back from privacy policy
+    btnToggleComplete.style.display = 'flex';
+    const resetBtn = document.getElementById('btn-reset-progress');
+    if (resetBtn) resetBtn.style.display = 'block';
+
     const chapter = flatChapters.find(c => c.id === state.currentChapterId);
     if (!chapter) {
       console.warn(`Chapter ID ${state.currentChapterId} not found. Defaulting to 01.`);
@@ -394,6 +404,63 @@
       } else {
         item.classList.remove('active');
       }
+    });
+  }
+
+  // Render the Privacy Policy page content
+  function renderPrivacyPolicy() {
+    // Scroll reader view back to top
+    document.getElementById('reader-body-container').scrollTop = 0;
+
+    // Update Breadcrumbs
+    breadcrumbs.innerHTML = `Legal <span>/</span> Privacy Policy`;
+    
+    // Update Document Title
+    document.title = `Postgres by Example - Privacy Policy`;
+
+    // Render Privacy Policy content
+    const privacyContent = `
+# Privacy Policy
+
+Your privacy is important to us. This privacy policy explains what personal data is processed, how it is processed, and for what purposes.
+
+## Information We Collect
+Postgres by Example is a fully static educational resource. We **do not** run any backend servers, track your personal information, or collect analytics. 
+
+## Local Storage
+We use the browser's local storage feature to store your course progress locally on your device. This data includes:
+- Storing which chapters you have checked off as "completed".
+- Storing your current light or dark theme preference.
+
+This data never leaves your device and is not shared with us or any third parties. You can clear this data at any time by clicking the "Reset Course Progress" button or clearing your browser's data.
+
+## External Links
+Our site contains links to other web resources, such as GitHub, PyPI, Medium, and social media handles. We are not responsible for the privacy practices or the content of third-party sites.
+
+## Changes to this Policy
+We may update this policy from time to time. Any changes will be posted directly on this page.
+
+*Last updated: July 2026*
+    `;
+
+    markdownContainer.innerHTML = marked.parse(privacyContent);
+
+    // Hide Next/Previous navigation buttons on the privacy page
+    navPrev.style.visibility = 'hidden';
+    navNext.style.visibility = 'hidden';
+
+    // Disable Mark as Completed Button Status
+    btnToggleComplete.style.display = 'none';
+    const resetBtn = document.getElementById('btn-reset-progress');
+    if (resetBtn) resetBtn.style.display = 'none';
+
+    // Clear TOC List
+    tocList.innerHTML = '<li><span class="toc-link" style="color: var(--text-muted); font-style: italic;">No outline available</span></li>';
+
+    // Update Sidebar Highlight: remove active highlight from chapters
+    const sidebarItems = document.querySelectorAll('.chapter-item');
+    sidebarItems.forEach(item => {
+      item.classList.remove('active');
     });
   }
 
@@ -566,6 +633,13 @@
   // Router listener on hash changes
   function handleRouting() {
     let hash = window.location.hash.replace('#', '');
+    
+    // Check if it's the privacy policy page
+    if (hash === 'privacy') {
+      state.currentChapterId = 'privacy';
+      renderChapter();
+      return;
+    }
     
     // If hash contains path parameters, parse just the ID prefix (e.g. 02-psql-basics -> 02)
     if (hash.includes('-') && isNaN(hash)) {
