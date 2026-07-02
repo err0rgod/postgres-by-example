@@ -437,6 +437,9 @@ This data never leaves your device and is not shared with us or any third partie
 ## External Links
 Our site contains links to other web resources, such as GitHub, PyPI, Medium, and social media handles. We are not responsible for the privacy practices or the content of third-party sites.
 
+## Attribution & Inspiration
+This website is inspired by the original [postgres-by-example](https://github.com/boringcollege/postgres-by-example) repository created by [Dariush Abbasi (@dariubs)](https://github.com/dariubs). All tutorial content and lesson chapters originate from their work.
+
 ## Changes to this Policy
 We may update this policy from time to time. Any changes will be posted directly on this page.
 
